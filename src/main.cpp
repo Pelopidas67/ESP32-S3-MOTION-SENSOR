@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <Network.h>
 
 constexpr uint8_t RGB_PIN = 38;
 constexpr uint8_t MotionSensorP = 6;
