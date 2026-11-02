@@ -1,4 +1,8 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <UniversalTelegramBot.h>
+#include <Arduino.h>
 
 constexpr uint8_t RGB_PIN = 38;
 constexpr uint8_t MotionSensorP = 6;
