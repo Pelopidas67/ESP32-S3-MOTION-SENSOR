@@ -2,7 +2,6 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <UniversalTelegramBot.h>
-#include <Arduino.h>
 #include <secrets.h>
 //#include <network.example.h>
 
@@ -15,12 +14,11 @@ UniversalTelegramBot bot(TBOTtoken, client);
 constexpr uint8_t RGB_PIN = 38;
 constexpr uint8_t MotionSensorP = 6;
 
-boolean MotionDetected = false;
+volatile bool MotionDetected = false;
 
 unsigned long curr_t = millis();
 unsigned long last_trigg_t = 0;
 const int blink_duration = 5000;
-int i = 0;
 
 void MotionDetector() {
     MotionDetected = true;
@@ -29,6 +27,7 @@ void MotionDetector() {
 
 void setup() {
     Serial.begin(115200);
+    delay(2000);
 
     pinMode(RGB_PIN, OUTPUT);
     pinMode(MotionSensorP, INPUT);
@@ -43,6 +42,8 @@ void setup() {
         Serial.println("Connecting to network...");
     }
 
+    Serial.println("\nWiFi connected!");
+    client.setCACert(TELEGRAM_CERTIFICATE_ROOT);
     bot.sendMessage(CHATBOT_ID, "Bot is pumped up!");
 }
 
@@ -50,19 +51,15 @@ void setup() {
 void loop() {
     curr_t = millis();
     
-    if (MotionDetected == true) 
-        if ((curr_t - last_trigg_t) < blink_duration && i == 0) {
-            bot.sendMessage(CHATBOT_ID, "MOTION DETECTED");
-            rgbLedWrite(RGB_PIN, 200, 200, 200);
-            i++;
-        }
-        else if ((curr_t - last_trigg_t) < blink_duration && i > 0) {
-            rgbLedWrite(RGB_PIN, 200, 200, 200);
-        }
+    if ((curr_t - last_trigg_t) < blink_duration) {
+        rgbLedWrite(RGB_PIN, 200, 200, 200);
+    }
+    else {
+        rgbLedWrite(RGB_PIN, 0, 0, 0);
+    }
 
-        else {
-            rgbLedWrite(RGB_PIN, 0, 0, 0);
-            MotionDetected = false;
-            i = 0;
-        }
+    if (MotionDetected) {
+        bot.sendMessage(CHATBOT_ID, "Motion Detected!");
+        MotionDetected = false;
+    }
 }
